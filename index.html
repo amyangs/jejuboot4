@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리의 결혼준비 가계부 💍</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#ffb6c1;
+    --pink-soft:#ffe3ea;
+    --peach:#ffd9c4;
+    --lavender:#e6defa;
+    --lavender-soft:#f2edfc;
+    --mint:#c9f0dd;
+    --mint-soft:#e8f9f1;
+    --cream:#fffaf3;
+    --ink:#5a4a42;
+    --ink-soft:#8a7b73;
+    --danger:#e7768a;
+    --good:#4fae8a;
+    --shadow: 0 6px 18px rgba(180,140,130,0.15);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; font-family:'Gowun Dodum','Jua',sans-serif;
+    background: linear-gradient(180deg,#fff6ee 0%, #fdf1f6 40%, #f3eefc 100%);
+    color:var(--ink); min-height:100vh;
+  }
+  h1,h2,h3,.heading{font-family:'Jua',sans-serif; font-weight:400;}
+  #app{max-width:900px;margin:0 auto;padding:20px 16px 60px;}
+  header.top{
+    text-align:center; padding:28px 16px 20px;
+  }
+  header.top h1{font-size:28px;margin:0 0 6px;color:#c9607f;}
+  header.top p{margin:0;color:var(--ink-soft);font-size:14px;}
+  .tip{
+    display:inline-block;margin-top:10px;background:#fff;border-radius:20px;
+    padding:8px 16px;font-size:13px;color:var(--ink-soft);box-shadow:var(--shadow);
+  }
+  nav.tabs{
+    display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:18px 0 24px;
+  }
+  nav.tabs button{
+    border:none; padding:10px 18px; border-radius:999px; background:#fff;
+    color:var(--ink-soft); font-family:'Jua',sans-serif; font-size:14px; cursor:pointer;
+    box-shadow:var(--shadow); transition:all .15s ease;
+  }
+  nav.tabs button:hover{transform:translateY(-2px);}
+  nav.tabs button.active{
+    background:linear-gradient(135deg,var(--pink),#ff9db3); color:#fff;
+  }
+  nav.tabs button.ghost{
+    background:transparent;box-shadow:none;border:2px dashed #e3c9d1;color:#c9a3ae;
+  }
+  .card{
+    background:#fff; border-radius:20px; padding:20px; box-shadow:var(--shadow); margin-bottom:18px;
+  }
+  .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .stat-grid.cols-4{grid-template-columns:repeat(4,1fr);}
+  @media (max-width:600px){.stat-grid, .stat-grid.cols-4{grid-template-columns:1fr 1fr;}}
+  .stat{
+    border-radius:16px;padding:14px;text-align:center;
+  }
+  .stat .label{font-size:12.5px;color:var(--ink-soft);margin-bottom:6px;}
+  .stat .value{font-size:20px;font-family:'Jua',sans-serif;}
+  .stat.total{background:var(--mint-soft);}
+  .stat.spent{background:var(--peach);}
+  .stat.pending{background:#fff1d6;}
+  .stat.remain{background:var(--lavender-soft);}
+  .stat.remain .value{color:#7a5fc4;}
+  .stat.spent .value{color:#c9773f;}
+  .stat.pending .value{color:#c99a3f;}
+  .stat.total .value{color:#3f9a76;}
+  .section-title{font-size:16px;margin:22px 0 10px;color:#a86b8a;display:flex;align-items:center;gap:6px;}
+  .fund-input-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+  .fund-input-row label{font-size:13px;color:var(--ink-soft);}
+  input, select{
+    font-family:'Gowun Dodum',sans-serif; border:1.5px solid #f0dde3; border-radius:10px;
+    padding:8px 10px; font-size:14px; background:#fffdfb;
+  }
+  input:focus, select:focus{outline:none;border-color:var(--pink);}
+  .name-edit{font-family:'Jua',sans-serif;font-size:16px;border:none;background:transparent;border-bottom:2px dashed #f0c9d6;padding:2px 4px;width:auto;}
+  .amount-field{display:flex;flex-direction:column;gap:2px;flex:1;min-width:130px;}
+  .amount-field input{width:100%;}
+  .won-hint{font-size:10.5px;color:var(--ink-soft);padding-left:4px;min-height:13px;}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;}
+  .table-scroll table{min-width:600px;}
+  .btn{
+    border:none;padding:9px 16px;border-radius:999px;cursor:pointer;font-family:'Jua',sans-serif;
+    font-size:13px;background:var(--pink);color:#fff;transition:.15s;
+  }
+  .btn:hover{background:#ff8ea6;}
+  .btn.secondary{background:var(--lavender);color:#5c4a8a;}
+  .btn.secondary:hover{background:#d6c7f5;}
+  .btn.small{padding:5px 10px;font-size:12px;}
+  form.add-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;margin:12px 0 16px;background:var(--cream);padding:14px;border-radius:14px;}
+  form.add-form input, form.add-form select{flex:1;min-width:100px;}
+  form.add-form select{margin-top:0;}
+  form.add-form button{align-self:center;}
+  table.entries{width:100%;border-collapse:collapse;font-size:13px;}
+  table.entries th{text-align:left;color:var(--ink-soft);font-weight:normal;padding:6px 8px;border-bottom:2px solid #f5e6ea;}
+  table.entries td{padding:8px;border-bottom:1px solid #f7ecef;vertical-align:middle;}
+  table.entries tr:hover{background:#fff8f9;}
+  select.inline-tag{
+    border:none;padding:3px 10px;border-radius:999px;font-size:11.5px;font-family:'Gowun Dodum',sans-serif;
+    cursor:pointer;
+  }
+  select.payer-select-inline{background:var(--lavender-soft);color:#7a5fc4;}
+  .cell-edit{border:none;background:transparent;border-bottom:1px dashed #f0c9d6;font-size:13px;padding:2px 4px;width:100%;min-width:70px;}
+  .cell-edit:focus{border-bottom-color:var(--pink);}
+  .del{background:none;border:none;color:#e9a0ae;cursor:pointer;font-size:15px;}
+  .del:hover{color:var(--danger);}
+  .item-card{border:1.5px solid #f5e6ea;border-radius:16px;padding:14px 16px;margin-bottom:12px;}
+  .item-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+  .item-head .iname{font-family:'Jua',sans-serif;font-size:16px;}
+  .bar-wrap{background:#f5eef1;border-radius:999px;height:10px;margin:10px 0;overflow:hidden;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,#ffb6c1,#c9a3f5);border-radius:999px;transition:width .3s;}
+  .item-nums{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-soft);margin-top:4px;flex-wrap:wrap;gap:6px;}
+  .item-nums b{color:var(--ink);}
+  .status-pill{font-size:11px;padding:2px 9px;border-radius:999px;}
+  .status-done{background:var(--mint-soft);color:var(--good);}
+  .status-part{background:var(--peach);color:#c9773f;}
+  .status-none{background:#f5eef1;color:#b79aa4;}
+  .total-banner{
+    background:linear-gradient(135deg,#ffe3ea,#e6defa); border-radius:18px; padding:18px 20px;
+    text-align:center; margin-top:10px;
+  }
+  .total-banner .big{font-family:'Jua',sans-serif;font-size:26px;color:#a8548a;}
+  .empty{text-align:center;color:var(--ink-soft);font-size:13px;padding:20px;}
+  footer{text-align:center;color:#c9b3a8;font-size:12px;margin-top:30px;}
+
+  @media (max-width:600px){
+    .stat-grid, .stat-grid.cols-4{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width:480px){
+    #app{padding:14px 10px 50px;}
+    header.top h1{font-size:21px;}
+    header.top p{font-size:12.5px;}
+    nav.tabs{gap:6px;margin:14px 0 18px;}
+    nav.tabs button{padding:8px 12px;font-size:12.5px;}
+    .card{padding:14px;border-radius:16px;}
+    .section-title{font-size:14px;margin:16px 0 8px;}
+    .stat{padding:11px;}
+    .stat .value{font-size:16px;}
+    .stat .label{font-size:10.5px;}
+    form.add-form{padding:10px;gap:6px;}
+    .name-edit{font-size:14px;}
+    .total-banner .big{font-size:21px;}
+    .total-banner{padding:14px;}
+    table.entries{font-size:12px;}
+    table.entries th, table.entries td{padding:6px;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <h1>💍 우리의 결혼준비 가계부</h1>
+    <p>둘이서 같이 채워가는 우리만의 예산표</p>
+    <div class="tip" id="tip"></div>
+    <div style="margin-top:8px;"><button class="btn small secondary" onclick="resetData()">🔄 초기 데이터로 리셋</button></div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="content"></main>
+  <footer>기록할수록 마음이 편해져요 🌷 데이터는 이 브라우저에 자동 저장돼요</footer>
+</div>
+
+<script>
+const STORAGE_KEY = "weddingLedgerData_v2";
+const PAYER_OPTIONS = ["함께","만두","배찌"];
+const STATUS_OPTIONS = ["완납","미납"];
+const TIPS = [
+  "쓴 돈, 잊기 전에 바로 적어볼까요? ✍️",
+  "작은 지출도 기록하면 나중에 큰 도움이 돼요 💕",
+  "우리 결혼 준비, 잘 하고 있어요! 👏",
+  "예산표는 둘이 같이 볼수록 더 든든해요 🥰"
+];
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+
+function defaultData(){
+  // 결혼 준비금 (공용금 1) - 각 항목을 완납분/미납분으로 나눠 기록
+  const f1entries = [
+    {id:uid(), category:"베뉴(홀 대관)", desc:"베뉴 계약금", amount:2600000, status:"완납", payer:"함께"},
+    {id:uid(), category:"베뉴(홀 대관)", desc:"베뉴 잔금 (식대는 하객수 확정 후 별도 입력)", amount:13900000, status:"미납", payer:"함께"},
+    {id:uid(), category:"스드메(스튜디오/드레스/메이크업)", desc:"브라이덜공 계약금 선납", amount:1200000, status:"완납", payer:"함께"},
+    {id:uid(), category:"스드메(스튜디오/드레스/메이크업)", desc:"잔금", amount:10680000, status:"미납", payer:"함께"},
+    {id:uid(), category:"데모 메이크업(서의)", desc:"계약금", amount:100000, status:"완납", payer:"함께"},
+    {id:uid(), category:"데모 메이크업(서의)", desc:"잔금", amount:87000, status:"미납", payer:"함께"},
+    {id:uid(), category:"예복(막스옴므)", desc:"완납", amount:2345350, status:"완납", payer:"함께"},
+    {id:uid(), category:"혼주 예복(막스옴므)", desc:"구두 별도, 전체 미납", amount:400000, status:"미납", payer:"함께"},
+    {id:uid(), category:"혼주 한복(아씨)", desc:"계약금", amount:100000, status:"완납", payer:"함께"},
+    {id:uid(), category:"혼주 한복(아씨)", desc:"잔금", amount:800000, status:"미납", payer:"함께"},
+    {id:uid(), category:"헤어변형(아띠피네)", desc:"계약금", amount:160000, status:"완납", payer:"함께"},
+    {id:uid(), category:"헤어변형(아띠피네)", desc:"잔금", amount:160000, status:"미납", payer:"함께"},
+    {id:uid(), category:"본식DVD(더노드)", desc:"계약금", amount:300000, status:"완납", payer:"함께"},
+    {id:uid(), category:"본식DVD(더노드)", desc:"잔금", amount:690000, status:"미납", payer:"함께"},
+    {id:uid(), category:"웨딩밴드(젬앤페블스)", desc:"완납", amount:5000000, status:"완납", payer:"함께"}
+  ];
+  // 가전 및 인테리어 (공용금 2)
+  const f2entries = [
+    {id:uid(), category:"인테리어 공사", desc:"계약금 500만 + 중도금 200만", amount:7000000, status:"완납", payer:"함께"},
+    {id:uid(), category:"인테리어 공사", desc:"잔금", amount:7153000, status:"미납", payer:"함께"},
+    {id:uid(), category:"후드/방충망", desc:"완납 (후드 22만+방충망 47만)", amount:690000, status:"완납", payer:"함께"},
+    {id:uid(), category:"싱크대 상부장 필름", desc:"지출 여부 확인 필요", amount:600000, status:"미납", payer:"함께"},
+    {id:uid(), category:"전기차단기 교체", desc:"지출 여부 확인 필요", amount:200000, status:"미납", payer:"함께"},
+    {id:uid(), category:"실링팬(소브/로슬러)", desc:"완납, 소브 52a1 2개", amount:220000, status:"완납", payer:"함께"},
+    {id:uid(), category:"입주청소(부부클리닉)", desc:"계약금", amount:30000, status:"완납", payer:"함께"},
+    {id:uid(), category:"입주청소(부부클리닉)", desc:"잔금", amount:350000, status:"미납", payer:"함께"},
+    {id:uid(), category:"문고리", desc:"완납", amount:152000, status:"완납", payer:"함께"},
+    {id:uid(), category:"침대", desc:"계약금", amount:2000000, status:"완납", payer:"함께"},
+    {id:uid(), category:"침대", desc:"잔금", amount:2250000, status:"미납", payer:"함께"},
+    {id:uid(), category:"쇼파", desc:"예상 금액", amount:2500000, status:"미납", payer:"함께"},
+    {id:uid(), category:"식탁", desc:"100만원 미만 예상", amount:1000000, status:"미납", payer:"함께"},
+    {id:uid(), category:"도어락", desc:"예상 금액", amount:600000, status:"미납", payer:"함께"},
+    {id:uid(), category:"쿠쿠 밥솥", desc:"60~70만원 예상", amount:650000, status:"미납", payer:"함께"},
+    {id:uid(), category:"바디드라이어", desc:"", amount:300000, status:"미납", payer:"함께"},
+    {id:uid(), category:"드라이기(면세)", desc:"완납", amount:400000, status:"완납", payer:"함께"},
+    {id:uid(), category:"허먼밀러 CD", desc:"", amount:1400000, status:"미납", payer:"함께"},
+    {id:uid(), category:"LG 티비(75QNED85AKA)", desc:"완납", amount:2072000, status:"완납", payer:"함께"},
+    {id:uid(), category:"LG 워시타워(WA2525GEZF)", desc:"완납", amount:4242000, status:"완납", payer:"함께"},
+    {id:uid(), category:"LG 청소기(AX958BWE)", desc:"완납 (대안가 853,800 있었음)", amount:918000, status:"완납", payer:"함께"},
+    {id:uid(), category:"삼성 냉장고(RM80F91K1XJ)", desc:"완납", amount:2690000, status:"완납", payer:"함께"}
+  ];
+  return {
+    funds: [
+      { id:"f1", name:"공용금(1) 결혼준비", total:0, entries: f1entries },
+      { id:"f2", name:"공용금(2) 가전/인테리어", total:0, entries: f2entries }
+    ],
+    budgetItems: [
+      {id:uid(), name:"베뉴(홀 대관)", note:"식대(1인 104,500원)는 하객수 확정 후 별도 입력 필요"},
+      {id:uid(), name:"스드메(스튜디오/드레스/메이크업)", note:"확정 500만(스튜디오 추정)+노마/서의 88만(메이크업)+브라이덜공 600만(드레스)"},
+      {id:uid(), name:"데모 메이크업(서의)", note:"헤어 데모는 진행 안함"},
+      {id:uid(), name:"예복(막스옴므)", note:""},
+      {id:uid(), name:"혼주 예복(막스옴므)", note:"구두 별도"},
+      {id:uid(), name:"혼주 한복(아씨)", note:""},
+      {id:uid(), name:"본식스냅(레이어갤러리)", note:"다른 패키지에 포함, 별도 비용 없음"},
+      {id:uid(), name:"헤어변형(아띠피네)", note:""},
+      {id:uid(), name:"본식DVD(더노드)", note:""},
+      {id:uid(), name:"야외스냅/드레스 대여", note:"금액 미정 - 확인 후 입력"},
+      {id:uid(), name:"웨딩밴드(젬앤페블스)", note:""},
+      {id:uid(), name:"혼주 메이크업", note:"금액 미정 - 확인 후 입력"},
+      {id:uid(), name:"부케(수아플래너)", note:"금액 미기재 - 확인 후 입력"},
+      {id:uid(), name:"인테리어 공사", note:""},
+      {id:uid(), name:"후드/방충망", note:""},
+      {id:uid(), name:"싱크대 상부장 필름", note:"지출 여부 확인 필요"},
+      {id:uid(), name:"전기차단기 교체", note:"지출 여부 확인 필요"},
+      {id:uid(), name:"실링팬(소브/로슬러)", note:""},
+      {id:uid(), name:"입주청소(부부클리닉)", note:""},
+      {id:uid(), name:"조명", note:"금액 미정 - 확인 후 입력"},
+      {id:uid(), name:"문고리", note:""},
+      {id:uid(), name:"콘센트", note:"금액 미정 - 확인 후 입력"},
+      {id:uid(), name:"리믹스 음식물처리기", note:"금액 미정 - 확인 후 입력"},
+      {id:uid(), name:"침대", note:""},
+      {id:uid(), name:"쇼파", note:"예상 금액"},
+      {id:uid(), name:"식탁", note:"100만원 미만 예상"},
+      {id:uid(), name:"도어락", note:"예상 금액"},
+      {id:uid(), name:"쿠쿠 밥솥", note:"60~70만원 예상"},
+      {id:uid(), name:"나비엔 가스레인지", note:"금액 미정 - 확인 후 입력"},
+      {id:uid(), name:"바디드라이어", note:""},
+      {id:uid(), name:"드라이기(면세)", note:""},
+      {id:uid(), name:"허먼밀러 CD", note:""},
+      {id:uid(), name:"LG 티비(75QNED85AKA)", note:""},
+      {id:uid(), name:"LG 워시타워(WA2525GEZF)", note:""},
+      {id:uid(), name:"LG 청소기(AX958BWE)", note:"대안가 853,800 있었음"},
+      {id:uid(), name:"삼성 냉장고(RM80F91K1XJ)", note:""}
+    ]
+  };
+}
+
+let memoryFallback = null;
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  if(memoryFallback) return memoryFallback;
+  return defaultData();
+}
+let data = loadData();
+function saveData(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+  catch(e){ memoryFallback = data; }
+}
+
+// ---------- calculations ----------
+function fundSpent(f){ return f.entries.filter(e=>e.status==="완납").reduce((s,e)=>s+Number(e.amount||0),0); }
+function fundPending(f){ return f.entries.filter(e=>e.status==="미납").reduce((s,e)=>s+Number(e.amount||0),0); }
+function fundRemaining(f){ return Number(f.total||0) - fundSpent(f); }
+function allFundsTotal(){ return data.funds.reduce((s,f)=>s+Number(f.total||0),0); }
+function allFundsSpent(){ return data.funds.reduce((s,f)=>s+fundSpent(f),0); }
+function allFundsPending(){ return data.funds.reduce((s,f)=>s+fundPending(f),0); }
+function allFundsRemaining(){ return allFundsTotal()-allFundsSpent(); }
+function itemPaid(name){
+  let s=0;
+  data.funds.forEach(f=>f.entries.forEach(e=>{ if(e.category===name && e.status==="완납") s+=Number(e.amount||0); }));
+  return s;
+}
+function itemPending(name){
+  let s=0;
+  data.funds.forEach(f=>f.entries.forEach(e=>{ if(e.category===name && e.status==="미납") s+=Number(e.amount||0); }));
+  return s;
+}
+function itemTotal(name){ return itemPaid(name)+itemPending(name); }
+function budgetTotals(){
+  let totalCost=0, totalPaid=0, totalPending=0;
+  data.budgetItems.forEach(it=>{
+    totalPaid+=itemPaid(it.name); totalPending+=itemPending(it.name);
+  });
+  totalCost = totalPaid+totalPending;
+  return { totalCost, totalPaid, totalPending };
+}
+function won(n){ return (Number(n)||0).toLocaleString('ko-KR')+"원"; }
+function parseAmount(v){ return Number(String(v==null?"":v).replace(/[^0-9]/g,"")||0); }
+function koreanUnitLabel(n){
+  n = Math.round(Number(n)||0);
+  if(!n) return "";
+  const eok = Math.floor(n/100000000);
+  const man = Math.floor((n%100000000)/10000);
+  const rest = n%10000;
+  const parts = [];
+  if(eok>0) parts.push(eok.toLocaleString('ko-KR')+"억");
+  if(man>0) parts.push(man.toLocaleString('ko-KR')+"만");
+  if(rest>0 || parts.length===0) parts.push(rest.toLocaleString('ko-KR')+"원");
+  return parts.join(" ");
+}
+function onAmountInput(el){
+  const raw = String(el.value).replace(/[^0-9]/g,"");
+  el.value = raw ? Number(raw).toLocaleString('ko-KR') : "";
+  const hint = el.parentElement ? el.parentElement.querySelector(".won-hint") : null;
+  if(hint) hint.textContent = raw ? koreanUnitLabel(Number(raw)) : "";
+}
+function payerColor(p){
+  if(p==="만두") return {bg:"#ffd9e6", color:"#c9607f"};
+  if(p==="배찌") return {bg:"#d6ecff", color:"#3f7fc9"};
+  return {bg:"#ecdff9", color:"#7a5fc4"};
+}
+function sortEntries(entries, mode){
+  const arr = entries.slice();
+  if(mode==="status") arr.sort((a,b)=> (a.status===b.status?0:(a.status==="완납"?-1:1)) || a.category.localeCompare(b.category));
+  else if(mode==="payer") arr.sort((a,b)=> a.payer.localeCompare(b.payer) || a.category.localeCompare(b.category));
+  else if(mode==="amount_desc") arr.sort((a,b)=> Number(b.amount)-Number(a.amount));
+  else if(mode==="amount_asc") arr.sort((a,b)=> Number(a.amount)-Number(b.amount));
+  else arr.sort((a,b)=> a.category.localeCompare(b.category) || (a.status===b.status?0:(a.status==="완납"?-1:1)));
+  return arr;
+}
+function setSortMode(val){ sortMode = val; renderAll(); }
+
+// ---------- state ----------
+let currentTab = "요약";
+let sortMode = "category";
+
+function renderTabs(){
+  const nav = document.getElementById("tabs");
+  let html = "";
+  const tabList = ["요약", ...data.funds.map(f=>f.name), "준비과정예산"];
+  tabList.forEach(name=>{
+    html += `<button class="${currentTab===name?'active':''}" onclick="setTab('${name.replace(/'/g,"\\'")}')">${name}</button>`;
+  });
+  html += `<button class="ghost" onclick="addFund()">+ 공용금 추가</button>`;
+  nav.innerHTML = html;
+  document.getElementById("tip").textContent = TIPS[new Date().getDate()%TIPS.length];
+}
+
+function setTab(name){ currentTab = name; renderAll(); }
+
+function addFund(){
+  const n = data.funds.length+1;
+  data.funds.push({id:uid(), name:`공용금(${n})`, total:0, entries:[]});
+  saveData(); currentTab = data.funds[data.funds.length-1].name; renderAll();
+}
+
+function renderAll(){
+  renderTabs();
+  const c = document.getElementById("content");
+  if(currentTab==="요약") c.innerHTML = renderSummary();
+  else if(currentTab==="준비과정예산") c.innerHTML = renderBudget();
+  else c.innerHTML = renderFund(currentTab);
+}
+
+// ---------- 요약 ----------
+function renderSummary(){
+  const bt = budgetTotals();
+  let fundRows = data.funds.map(f=>`
+    <tr>
+      <td>${f.name}</td>
+      <td>${won(f.total)}</td>
+      <td>${won(fundSpent(f))}</td>
+      <td>${won(fundPending(f))}</td>
+      <td><b>${won(fundRemaining(f))}</b></td>
+    </tr>`).join("");
+  return `
+  <div class="card">
+    <div class="section-title">① 공용금 현황</div>
+    <div class="table-scroll">
+      <table class="entries">
+        <tr><th>구분</th><th>총액</th><th>완납 지출</th><th>미납 예정</th><th>남은 돈</th></tr>
+        ${fundRows}
+        <tr style="font-family:'Jua',sans-serif;background:#fff6f8;">
+          <td>합계</td><td>${won(allFundsTotal())}</td><td>${won(allFundsSpent())}</td><td>${won(allFundsPending())}</td><td>${won(allFundsRemaining())}</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title">② 지출 현황</div>
+    <div class="stat-grid">
+      <div class="stat spent"><div class="label">지금까지 완납한 돈</div><div class="value">${won(allFundsSpent())}</div></div>
+      <div class="stat pending"><div class="label">앞으로 낼 돈(미납)</div><div class="value">${won(allFundsPending())}</div></div>
+      <div class="stat remain"><div class="label">공용금 남은 돈</div><div class="value">${won(allFundsRemaining())}</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title">③ 결혼준비 항목별 예산 총계</div>
+    <div class="stat-grid">
+      <div class="stat total"><div class="label">전체 준비 비용</div><div class="value">${won(bt.totalCost)}</div></div>
+      <div class="stat spent"><div class="label">완납한 금액</div><div class="value">${won(bt.totalPaid)}</div></div>
+      <div class="stat pending"><div class="label">미납(앞으로 낼 돈)</div><div class="value">${won(bt.totalPending)}</div></div>
+    </div>
+  </div>`;
+}
+
+// ---------- 공용금 탭 ----------
+function renderFund(name){
+  const f = data.funds.find(x=>x.name===name);
+  if(!f) return `<div class="empty">탭을 찾을 수 없어요 🥲</div>`;
+  const spent = fundSpent(f), pending = fundPending(f), remain = fundRemaining(f);
+  const sorted = sortEntries(f.entries, sortMode);
+  const rows = sorted.map(e=>{
+    const pc = payerColor(e.payer);
+    return `
+    <tr>
+      <td>
+        <select class="inline-tag" style="background:${e.status==='완납'?'var(--mint-soft)':'var(--peach)'};color:${e.status==='완납'?'var(--good)':'#c9773f'};" onchange="setEntryStatus('${f.id}','${e.id}', this.value)">
+          ${STATUS_OPTIONS.map(s=>`<option ${e.status===s?'selected':''}>${s}</option>`).join("")}
+        </select>
+      </td>
+      <td><input class="cell-edit" value="${e.category}" placeholder="카테고리 입력" onchange="setEntryCategory('${f.id}','${e.id}', this.value)"></td>
+      <td><input class="cell-edit" value="${e.desc||""}" placeholder="내용 입력" onchange="setEntryDesc('${f.id}','${e.id}', this.value)"></td>
+      <td>
+        <div class="amount-field">
+          <input class="cell-edit" inputmode="numeric" value="${Number(e.amount||0).toLocaleString('ko-KR')}" oninput="onAmountInput(this)" onchange="setEntryAmount('${f.id}','${e.id}', this.value)">
+          <small class="won-hint">${koreanUnitLabel(e.amount)}</small>
+        </div>
+      </td>
+      <td>
+        <select class="inline-tag" style="background:${pc.bg};color:${pc.color};" onchange="setEntryPayer('${f.id}','${e.id}', this.value)">
+          ${PAYER_OPTIONS.map(p=>`<option ${e.payer===p?'selected':''}>${p}</option>`).join("")}
+        </select>
+      </td>
+      <td><button class="del" onclick="delEntry('${f.id}','${e.id}')">✕</button></td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="6" class="empty">아직 지출 내역이 없어요. 아래에서 추가해보세요 🌱</td></tr>`;
+
+  return `
+  <div class="card">
+    <div class="fund-input-row">
+      <input class="name-edit" value="${f.name}" onchange="renameFund('${f.id}', this.value)">
+      <button class="btn small secondary" onclick="removeFund('${f.id}')">탭 삭제</button>
+    </div>
+    <div class="fund-input-row">
+      <label>총액</label>
+      <div class="amount-field" style="max-width:220px;">
+        <input inputmode="numeric" value="${Number(f.total||0).toLocaleString('ko-KR')}" oninput="onAmountInput(this)" onchange="setFundTotal('${f.id}', this.value)">
+        <small class="won-hint">${koreanUnitLabel(f.total)}</small>
+      </div>
+    </div>
+    <div class="stat-grid cols-4">
+      <div class="stat total"><div class="label">총액</div><div class="value">${won(f.total)}</div></div>
+      <div class="stat spent"><div class="label">완납 지출</div><div class="value">${won(spent)}</div></div>
+      <div class="stat pending"><div class="label">미납 예정</div><div class="value">${won(pending)}</div></div>
+      <div class="stat remain"><div class="label">남은 돈</div><div class="value">${won(remain)}</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title">지출 기록 ✏️</div>
+    <form class="add-form" onsubmit="return addEntry(event,'${f.id}')">
+      <select name="status">${STATUS_OPTIONS.map(s=>`<option>${s}</option>`).join("")}</select>
+      <input type="text" name="category" placeholder="카테고리 직접 입력 (예: 드레스)" required>
+      <input type="text" name="desc" placeholder="내용 직접 입력">
+      <div class="amount-field">
+        <input type="text" inputmode="numeric" name="amount" placeholder="금액 (예: 1,650,000)" required oninput="onAmountInput(this)">
+        <small class="won-hint"></small>
+      </div>
+      <select name="payer">${PAYER_OPTIONS.map(p=>`<option>${p}</option>`).join("")}</select>
+      <button class="btn" type="submit">+ 추가</button>
+    </form>
+    <div class="fund-input-row">
+      <label>정렬</label>
+      <select onchange="setSortMode(this.value)">
+        <option value="category" ${sortMode==="category"?"selected":""}>카테고리순</option>
+        <option value="status" ${sortMode==="status"?"selected":""}>종류(완납/미납)순</option>
+        <option value="payer" ${sortMode==="payer"?"selected":""}>결제자순</option>
+        <option value="amount_desc" ${sortMode==="amount_desc"?"selected":""}>높은 가격순</option>
+        <option value="amount_asc" ${sortMode==="amount_asc"?"selected":""}>낮은 가격순</option>
+      </select>
+    </div>
+    <div class="table-scroll">
+      <table class="entries">
+        <tr><th>정리</th><th>카테고리</th><th>내용</th><th>금액</th><th>결제자</th><th></th></tr>
+        ${rows}
+      </table>
+    </div>
+  </div>`;
+}
+
+function addEntry(ev, fundId){
+  ev.preventDefault();
+  const f = ev.target;
+  const fund = data.funds.find(x=>x.id===fundId);
+  fund.entries.push({
+    id:uid(),
+    category:f.category.value.trim(), desc:f.desc.value.trim(),
+    amount:parseAmount(f.amount.value), status:f.status.value, payer:f.payer.value
+  });
+  saveData(); renderAll();
+  return false;
+}
+function delEntry(fundId, entryId){
+  const fund = data.funds.find(x=>x.id===fundId);
+  fund.entries = fund.entries.filter(e=>e.id!==entryId);
+  saveData(); renderAll();
+}
+function setEntryStatus(fundId, entryId, val){
+  const fund = data.funds.find(x=>x.id===fundId);
+  const e = fund.entries.find(x=>x.id===entryId);
+  e.status = val;
+  saveData(); renderAll();
+}
+function setEntryPayer(fundId, entryId, val){
+  const fund = data.funds.find(x=>x.id===fundId);
+  const e = fund.entries.find(x=>x.id===entryId);
+  e.payer = val;
+  saveData(); renderAll();
+}
+function setEntryCategory(fundId, entryId, val){
+  const fund = data.funds.find(x=>x.id===fundId);
+  const e = fund.entries.find(x=>x.id===entryId);
+  e.category = val.trim() || e.category;
+  saveData(); renderAll();
+}
+function setEntryDesc(fundId, entryId, val){
+  const fund = data.funds.find(x=>x.id===fundId);
+  const e = fund.entries.find(x=>x.id===entryId);
+  e.desc = val.trim();
+  saveData(); renderAll();
+}
+function setEntryAmount(fundId, entryId, val){
+  const fund = data.funds.find(x=>x.id===fundId);
+  const e = fund.entries.find(x=>x.id===entryId);
+  e.amount = parseAmount(val);
+  saveData(); renderAll();
+}
+function setFundTotal(fundId, val){
+  const fund = data.funds.find(x=>x.id===fundId);
+  fund.total = parseAmount(val);
+  saveData(); renderAll();
+}
+function renameFund(fundId, val){
+  const fund = data.funds.find(x=>x.id===fundId);
+  const old = fund.name;
+  fund.name = val.trim() || old;
+  if(currentTab===old) currentTab = fund.name;
+  saveData(); renderAll();
+}
+function removeFund(fundId){
+  if(!confirm("이 공용금 탭을 삭제할까요? 지출 기록도 함께 사라져요.")) return;
+  data.funds = data.funds.filter(x=>x.id!==fundId);
+  currentTab = "요약";
+  saveData(); renderAll();
+}
+
+// ---------- 준비과정예산 ----------
+function renderBudget(){
+  const bt = budgetTotals();
+  const cards = data.budgetItems.map(it=>{
+    const paid = itemPaid(it.name), pending = itemPending(it.name), total = paid+pending;
+    const pct = total>0 ? Math.min(100, Math.round(paid/total*100)) : 0;
+    let statusHtml;
+    if(total===0) statusHtml = `<span class="status-pill status-none">-</span>`;
+    else if(pending<=0) statusHtml = `<span class="status-pill status-done">완납 ✅</span>`;
+    else if(paid===0) statusHtml = `<span class="status-pill status-none">미납</span>`;
+    else statusHtml = `<span class="status-pill status-part">일부납부</span>`;
+    return `
+    <div class="item-card">
+      <div class="item-head">
+        <input class="name-edit iname" value="${it.name}" onchange="renameItem('${it.id}', this.value)">
+        ${statusHtml}
+        <button class="del" onclick="removeItem('${it.id}')">✕</button>
+      </div>
+      ${it.note ? `<div style="font-size:11.5px;color:var(--ink-soft);margin:2px 0 6px;">📝 ${it.note}</div>` : ""}
+      <div class="bar-wrap"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <div class="item-nums">
+        <span>총 비용: <b>${won(total)}</b></span>
+        <span>완납: <b>${won(paid)}</b></span>
+        <span>미납(앞으로 지출): <b>${won(pending)}</b></span>
+      </div>
+    </div>`;
+  }).join("") || `<div class="empty">아직 항목이 없어요. 아래에서 추가해보세요 🌱</div>`;
+
+  return `
+  <div class="card">
+    <div class="section-title">결혼준비 항목별 예산 📋</div>
+    <p style="font-size:12.5px;color:var(--ink-soft);margin-top:-4px;">완납/미납 금액은 공용금(1)/(2) 탭의 지출 기록 중 같은 카테고리명을 자동으로 합산해요. 금액을 추가하려면 해당 공용금 탭에서 지출을 기록해주세요.</p>
+    ${cards}
+    <form class="add-form" onsubmit="return addItem(event)">
+      <input type="text" name="name" placeholder="새 항목 이름 (예: 청첩장)" required>
+      <button class="btn" type="submit">+ 항목 추가</button>
+    </form>
+  </div>
+  <div class="total-banner">
+    <div style="font-size:13px;color:var(--ink-soft);">미납(앞으로 낼 돈) 총계</div>
+    <div class="big">${won(bt.totalPending)}</div>
+    <div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">전체 ${won(bt.totalCost)} 중 ${won(bt.totalPaid)} 완납</div>
+  </div>`;
+}
+
+function addItem(ev){
+  ev.preventDefault();
+  const f = ev.target;
+  data.budgetItems.push({id:uid(), name:f.name.value.trim(), note:""});
+  saveData(); renderAll();
+  return false;
+}
+function removeItem(id){
+  data.budgetItems = data.budgetItems.filter(x=>x.id!==id);
+  saveData(); renderAll();
+}
+function renameItem(id, val){
+  const it = data.budgetItems.find(x=>x.id===id);
+  it.name = val.trim() || it.name;
+  saveData(); renderAll();
+}
+
+function resetData(){
+  if(!confirm("모든 데이터를 초기 데이터로 되돌릴까요? 지금까지 입력한 내용은 사라져요.")) return;
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+  data = defaultData();
+  memoryFallback = null;
+  currentTab = "요약";
+  saveData();
+  renderAll();
+}
+
+renderAll();
+</script>
+</body>
+</html>
